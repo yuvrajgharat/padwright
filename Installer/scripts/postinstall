@@ -1,0 +1,4 @@
+#!/bin/bash
+U=$(stat -f %Su /dev/console)
+[ "$U" = root ] || launchctl asuser "$(id -u "$U")" sudo -u "$U" open /Applications/Padwright.app
+exit 0

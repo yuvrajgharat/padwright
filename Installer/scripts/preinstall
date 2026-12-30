@@ -1,0 +1,6 @@
+#!/bin/bash
+# Close a running copy. macOS ties the Accessibility permission to the exact build, so an update clears the old entry.
+U=$(stat -f %Su /dev/console)
+pkill -x Padwright
+if [ -d /Applications/Padwright.app ]; then sudo -u "$U" tccutil reset Accessibility local.padwright.app; fi
+exit 0
