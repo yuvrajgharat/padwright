@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+<title>Padwright</title><conclusion file="done.html" mime-type="text/html"/>
+<options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+<domains enable_localSystem="true"/>
+<allowed-os-versions><os-version min="14.0"/></allowed-os-versions>
+<choices-outline><line choice="app"/></choices-outline>
+<choice id="app" title="Padwright"><pkg-ref id="local.padwright.app"/></choice>
+<pkg-ref id="local.padwright.app" version="2.0">app.pkg</pkg-ref>
+</installer-gui-script>
