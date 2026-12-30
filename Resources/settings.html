@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Padwright</title>
+<style>
+:root{--bg:#f3f2ef;--side:#e9e7e2;--card:#fff;--ink:#1f1e1b;--dim:#6b6860;--line:#d8d5cd;--pad:#fbfaf8;--hot:#c8430f;--hotbg:#fbe4d9;--zone:#eceae5;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1b19;--side:#151412;--card:#262522;--ink:#f1efea;--dim:#a39f95;--line:#3a3833;--pad:#2c2b27;--hot:#ff8a5c;--hotbg:#4a2a1c;--zone:#383630}}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:196px 1fr;-webkit-user-select:none;user-select:none;cursor:default}
+button,input,select{font:inherit;color:inherit}
+button{cursor:default}
+:focus-visible{outline:2px solid var(--hot);outline-offset:1px}
+nav{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;height:100vh}
+#list{flex:1;overflow:auto;padding:12px 8px}
+#list button{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 10px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list button[aria-current=true]{background:var(--hot);color:var(--bg);font-weight:600}
+#list h2{font-size:11px;font-weight:600;color:var(--dim);margin:14px 10px 4px}
+.foot{padding:10px;border-top:1px solid var(--line);display:flex;gap:6px}.foot .btn{flex:1;padding:5px 4px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:5px 12px}
+.btn:active{background:var(--zone)}
+main{overflow:auto;height:100vh;padding:20px 26px 30px}
+#warn{background:var(--hotbg);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;gap:14px;align-items:center;justify-content:space-between}
+[hidden]{display:none!important}
+header{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;min-height:28px}
+h1{font-size:20px;margin:0;font-weight:650;letter-spacing:-.01em}
+header span{color:var(--dim);flex:1;user-select:text}
+.work{display:grid;grid-template-columns:minmax(380px,1.45fr) minmax(250px,1fr);gap:24px;align-items:start}
+#pad{position:relative;width:100%;aspect-ratio:1.55;background:var(--pad);border:1px solid var(--line);border-radius:22px;box-shadow:0 1px 2px #0001,0 10px 30px #0001}
+.z{position:absolute;border:0;background:var(--zone);padding:0;border-radius:9px;color:var(--dim);font-size:12px;display:grid;place-items:center;overflow:hidden}
+.z.set{color:var(--ink);font-weight:600}.z.inh{font-weight:400;color:var(--dim)}
+.z.sel{background:var(--hot);color:var(--bg)}
+.z i{font-style:normal;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
+.left i,.right i{writing-mode:vertical-rl;padding:6px 0;max-height:100%}.left i{transform:rotate(180deg)}
+.top{top:10px;left:17%;right:17%;height:32px}.bottom{bottom:10px;left:17%;right:17%;height:32px}
+.left{left:10px;top:24%;bottom:24%;width:32px}.right{right:10px;top:24%;bottom:24%;width:32px}
+.c{width:14%;height:19%;font-size:11px;line-height:1.2}.c i{white-space:normal;padding:0 4px}
+.tl{top:10px;left:10px;border-top-left-radius:14px}.tr{top:10px;right:10px;border-top-right-radius:14px}.bl{bottom:10px;left:10px;border-bottom-left-radius:14px}.br{bottom:10px;right:10px;border-bottom-right-radius:14px}
+#live{position:absolute;inset:0;pointer-events:none}
+#live b{position:absolute;width:22px;height:22px;margin:-11px;border-radius:50%;border:2px solid var(--hot);background:color-mix(in srgb,var(--hot) 30%,transparent)}
+#msg{position:absolute;left:52px;right:52px;top:21%;text-align:center;color:var(--dim);pointer-events:none}
+#mid{position:absolute;left:17%;right:17%;top:31%;bottom:17%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.m{border:1px solid var(--line);background:none;border-radius:9px;padding:4px 6px;display:flex;flex-direction:column;justify-content:center;min-width:0;color:var(--dim)}.m span{font-size:11px}.m b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m.set b{color:var(--ink);font-weight:600}.m.sel,.m.sel b{background:var(--hot);color:var(--bg)}
+#live b.palm{border-color:var(--dim);background:var(--zone);width:40px;height:40px;margin:-20px}
+.dimmed{opacity:.4;pointer-events:none}#off{accent-color:var(--hot);vertical-align:-2px}
+.panel h2{font-size:15px;margin:0 0 12px}
+.f{margin:0 0 14px}.f label,.f .lab{display:block;color:var(--dim);margin-bottom:4px}
+.f select,.f input[type=text]{width:100%;border:1px solid var(--line);background:var(--card);border-radius:7px;padding:6px 8px;height:32px}
+.f input[type=text]{user-select:text;-webkit-user-select:text}
+.help{color:var(--dim);margin:-6px 0 14px}
+.rec{width:100%;text-align:left;height:32px}.rec.on{border-color:var(--hot);color:var(--hot)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prefs{max-width:560px}.row{display:grid;grid-template-columns:1fr auto;gap:4px 20px;padding:13px 0;border-bottom:1px solid var(--line);align-items:center}
+.row small{grid-column:1;color:var(--dim);font-size:12px}.row input[type=range]{width:170px;accent-color:var(--hot)}.row input[type=checkbox]{width:17px;height:17px;accent-color:var(--hot)}
+.prefs h2{font-size:13px;margin:26px 0 2px}.row select{border:1px solid var(--line);background:var(--card);border-radius:7px;height:30px;padding:0 8px}.btns{display:flex;gap:8px}
+.val{display:inline-block;width:52px;text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:20px;width:340px}dialog::backdrop{background:#0005}
+dialog h2{margin:0 0 12px;font-size:15px}.end{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+@media(max-width:800px){.work{grid-template-columns:1fr}}
+</style></head><body>
+<nav><div id="list"></div><div class="foot"><button class="btn" id="addApp">Add app</button><button class="btn" id="addSite">Add site</button></div></nav>
+<main>
+<div id="warn" hidden><div><b id="wt"></b><br><span id="wd"></span></div><button class="btn" id="wb">Open System Settings</button></div>
+<section id="zones"><header><h1 id="pn"></h1><span id="pv"></span><label id="offl"><input type="checkbox" id="off"> Turn gestures off here</label><button class="btn" id="del">Remove</button></header>
+<div class="work"><div><div id="pad"><div id="mid"></div><div id="msg"></div><div id="live"></div></div></div><div class="panel" id="panel"></div></div></section>
+<section id="prefs" class="prefs" hidden></section>
+</main>
+<dialog id="dlg"><form method="dialog"><h2 id="dt"></h2><div id="df" class="f"><label for="di">Website</label><input type="text" id="di" placeholder="example.com" autocomplete="off" spellcheck="false"></div><p id="dp" hidden></p><div class="end"><button class="btn" value="no" type="button" id="dn">Cancel</button><button class="btn" id="dy" value="yes">Add</button></div></form></dialog>
+<script>
+const $=q=>document.querySelector(q), native=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.app;
+const post=m=>native?native.postMessage(m):(window.sent=window.sent||[]).push(m);
+const SLIDE={volume:["Volume","Up or right is louder."],mic:["Microphone level","Sets the input level of the current microphone."],brightness:["Brightness","The display under the pointer. Monitors without backlight control are dimmed in software."],keylight:["Keyboard light","Backlight of the built-in keyboard."],clipboard:["Clipboard history","Slide right through your copies and lift to paste. Slide back to the start and lift to cancel."],apps:["Switch app","Slide through recent apps and lift to switch."],tabs:["Tabs","Moves through tabs in browsers, Finder, Terminal and most apps with tabs."],window:["Window layout","Slide for halves, two thirds or thirds and lift to place the front window. Slide back to cancel."],scroll:["Scroll","Scrolls whatever is under the pointer with one finger."],desktops:["Desktops","Moves between desktops using Control and the arrow keys."],undo:["Undo or redo","Slide back through your changes and forward again."],seek:["Video or song position","Presses the left and right arrow keys, which most players use to skip."],track:["Next or previous track","Uses the media keys, so it works with whatever is playing."],timer:["Timer","Slide to set up to three hours and lift to start. The countdown is in the menu bar."],zoom:["Zoom","Presses Command plus and Command minus."],keys:["Custom keys","One shortcut for each direction, repeated as you slide."]};
+const HIT={playpause:["Play or pause","Uses the media key."],mute:["Mute sound","Turns the speakers off and on."],micmute:["Mute microphone","Turns the microphone off and on, if the device supports it."],middle:["Middle click","Opens links in a new tab and closes tabs in most browsers."],snap:["Place window","Moves the front window to a set position."],display:["Window to next display","Moves the front window to your other screen."],lastapp:["Last app","Goes back to the app you used before this one."],pasteplain:["Paste as plain text","Pastes without fonts, colors or links, then restores the original copy."],next:["Next track","Uses the media key."],previous:["Previous track","Uses the media key."],mission:["Mission Control","Shows all open windows."],desktop:["Show desktop","Moves windows aside to show the desktop."],lock:["Lock screen","Locks the Mac straight away."],pause:["Pause Padwright","Turns every gesture off. Turn it back on from the menu bar."],press:["Press a shortcut","Sends one keyboard shortcut."],app:["Open an app","Opens or switches to an app."],url:["Open a website","Opens in your default browser unless you choose another."],shortcut:["Run a Shortcut","Runs a shortcut from Apple's Shortcuts app by name."],screenshot:["Take a screenshot","Starts the macOS area screenshot."],record:["Record the screen","Opens the macOS screenshot and recording bar."],notifications:["Notification Center","Opens Notification Center."]};
+const NAMES={"slide.top":"Top edge","slide.bottom":"Bottom edge","slide.left":"Left edge","slide.right":"Right edge","tap.tl":"Top left corner","tap.tr":"Top right corner","tap.bl":"Bottom left corner","tap.br":"Bottom right corner","tap.three":"Three-finger tap","tap.four":"Four-finger tap","tap.tipl":"Rest one finger, tap left of it","tap.tipr":"Rest one finger, tap right of it","tap.top":"Top edge","tap.bottom":"Bottom edge"},MID={"tap.three":"3-finger tap","tap.four":"4-finger tap","tap.tipl":"Rest + tap left","tap.tipr":"Rest + tap right"},SNAP={left:"Left half",right:"Right half",full:"Fill screen",center:"Center",top:"Top half",bottom:"Bottom half",leftthird:"Left third",rightthird:"Right third",lefttwothirds:"Left two thirds",righttwothirds:"Right two thirds",tl:"Top left",tr:"Top right",bl:"Bottom left",br:"Bottom right"};
+let S=null,cur="global",sel="slide.top",evT;
+const prof=()=>S.config.profiles.find(p=>p.id===cur), glob=()=>S.config.profiles.find(p=>p.type==="global");
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a))n==="on"?Object.entries(v).forEach(([x,f])=>e.addEventListener(x,f)):n in e&&n!=="list"?e[n]=v:e.setAttribute(n,v);e.append(...k.filter(x=>x!=null));return e};
+const save=()=>post({op:"save",config:S.config});
+const title=a=>!a||a.kind==="none"?"Off":((a.kind==="keys"||a.kind==="press")&&a.params.label)||(a.kind==="snap"&&SNAP[a.params.to])||(a.kind==="app"&&a.params.name)||(a.kind==="url"&&a.params.url)||(a.kind==="shortcut"&&a.params.name)||(SLIDE[a.kind]||HIT[a.kind]||["?"])[0];
+function list(){const L=$("#list");L.replaceChildren();const item=(id,n)=>L.append(el("button",{textContent:n,"aria-current":String(cur===id),on:{click(){cur=id;draw()}}}));
+ item("global","Everywhere");item("prefs","Preferences");const by=t=>S.config.profiles.filter(p=>p.type===t).sort((a,b)=>a.name.localeCompare(b.name));
+ for(const[t,h]of[["app","Apps"],["site","Websites"]]){const x=by(t);if(x.length){L.append(el("h2",{textContent:h}));x.forEach(p=>item(p.id,p.name))}}
+}
+function draw(){list();status();const pr=cur==="prefs";$("#zones").hidden=pr;$("#prefs").hidden=!pr;if(pr)return prefs();
+ const p=prof();$("#pn").textContent=p.name;$("#pv").textContent=p.type==="global"?"Used wherever an app or site has no setting of its own":p.value;$("#del").hidden=$("#offl").hidden=p.type==="global";$("#off").checked=!!p.paused;$(".work").classList.toggle("dimmed",!!p.paused);pad();panel()}
+function pad(){const P=$("#pad");P.querySelectorAll(".z").forEach(x=>x.remove());const p=prof();
+ for(const z in NAMES){if(z==="tap.top"||z==="tap.bottom"||MID[z])continue;const[k,n]=z.split("."),own=p.zones[z],a=own||glob().zones[z],on=a&&a.kind!=="none";
+  P.append(el("button",{className:`z ${n} ${k==="tap"?"c":""} ${on?"set":""} ${!own&&p.type!=="global"?"inh":""} ${sel===z?"sel":""}`,"aria-label":NAMES[z]+": "+title(a),"aria-pressed":String(sel===z),on:{click(){sel=z;pad();panel()}}},el("i",{textContent:title(a)})))}
+ const M=$("#mid");M.replaceChildren();for(const z in MID){const own=p.zones[z],a=own||glob().zones[z],on=a&&a.kind!=="none";M.append(el("button",{className:`m ${on?"set":""} ${sel===z?"sel":""}`,"aria-label":NAMES[z]+": "+title(a),"aria-pressed":String(sel===z),on:{click(){sel=z;pad();panel()}}},el("span",{textContent:MID[z]}),el("b",{textContent:title(a)})))}
+ P.append($("#live"));if(!evT)$("#msg").textContent="Touch your trackpad to see your fingers here."}
+function setA(z,a){const p=prof();if(a)p.zones[z]=a;else delete p.zones[z];save();pad();panel()}
+function picker(z,set,lab){const p=prof(),own=p.zones[z],inh=p.type!=="global",g=glob().zones[z];
+ const s=el("select",{id:"k-"+z,on:{change(){const v=s.value;if(v==="inherit")return setA(z,null);const d={keys:{back:"left",fwd:"right",step:"8",label:""},press:{keys:"",label:""},app:{bundle:"",name:""},url:{url:"",bundle:""},shortcut:{name:""},snap:{to:"left"}};setA(z,{kind:v,params:{...(d[v]||{})}})}}});
+ if(inh)s.append(new Option("Same as Everywhere ("+title(g)+")","inherit"));s.append(new Option("Off","none"));for(const k in set)s.append(new Option(set[k][0],k));
+ s.value=own?own.kind:inh?"inherit":"none";const out=[el("div",{className:"f"},el("label",{htmlFor:s.id,textContent:lab}),s)];
+ const a=own;if(a&&set[a.kind]){out.push(el("p",{className:"help",textContent:set[a.kind][1]}));out.push(...fields(z,a))}return out}
+function text(z,a,k,lab,ph=""){const id=z+k,i=el("input",{type:"text",id,value:a.params[k]||"",placeholder:ph,spellcheck:false,on:{change(){a.params[k]=i.value.trim();save();pad()}}});return el("div",{className:"f"},el("label",{htmlFor:id,textContent:lab}),i)}
+const CODE={Minus:"-",Equal:"=",BracketLeft:"[",BracketRight:"]",Backslash:"\\",Semicolon:";",Quote:"'",Comma:",",Period:".",Slash:"/",Backquote:"`",Space:"space",Enter:"return",Tab:"tab",Escape:"escape",Backspace:"delete",Delete:"fwddelete",Home:"home",End:"end",PageUp:"pageup",PageDown:"pagedown",ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down",NumpadAdd:"num+",NumpadSubtract:"num-"};
+function combo(e){const c=e.code,k=CODE[c]||(/^Key[A-Z]$/.test(c)?c[3].toLowerCase():/^Digit\d$/.test(c)?c[5]:/^F([1-9]|1[0-2])$/.test(c)?c.toLowerCase():"");return k&&(e.metaKey?"cmd+":"")+(e.shiftKey?"shift+":"")+(e.altKey?"opt+":"")+(e.ctrlKey?"ctrl+":"")+k}
+const pretty=s=>s?s.replace("cmd+","\u2318").replace("shift+","\u21e7").replace("opt+","\u2325").replace("ctrl+","\u2303").replace(/^([\u2318\u21e7\u2325\u2303]*)(.+)$/,(m,a,b)=>a+({left:"\u2190",right:"\u2192",up:"\u2191",down:"\u2193",pageup:"Page Up",pagedown:"Page Down","num+":"Keypad +","num-":"Keypad \u2212"}[b]||(b.length>1?b[0].toUpperCase()+b.slice(1):b.toUpperCase()))):"Click, then press keys";
+function rec(a,k,lab){const b=el("button",{className:"btn rec",textContent:pretty(a.params[k]),on:{click(){b.classList.add("on");b.textContent="Press the keys now";b.focus()},blur(){b.classList.remove("on");b.textContent=pretty(a.params[k])},keydown(e){if(!b.classList.contains("on"))return;e.preventDefault();e.stopPropagation();const c=combo(e);if(!c)return;a.params[k]=c;b.classList.remove("on");b.textContent=pretty(c);save();pad()}}});return el("div",{className:"f"},el("span",{className:"lab",textContent:lab}),b)}
+function fields(z,a){const p=a.params;switch(a.kind){
+ case"keys":{const v=z==="slide.left"||z==="slide.right",s=el("select",{id:z+"st",on:{change(){p.step=s.value;save()}}});for(const[n,o]of[["3","Fast"],["5","Quick"],["8","Medium"],["12","Slow"],["20","Very slow"]])s.append(new Option(o,n));if(![...s.options].some(o=>o.value===p.step))s.append(new Option(p.step+" mm per press",p.step));s.value=p.step;
+  return[el("div",{className:"two"},rec(a,"back",v?"Slide down":"Slide left"),rec(a,"fwd",v?"Slide up":"Slide right")),text(z,a,"label","Name shown on screen","Brush size"),el("div",{className:"f"},el("label",{htmlFor:s.id,textContent:"Speed"}),s)]}
+ case"press":return[rec(a,"keys","Shortcut"),text(z,a,"label","Name shown on screen","Full screen")];
+ case"snap":{const s=el("select",{id:z+"sn",on:{change(){p.to=s.value;save();pad()}}});for(const k in SNAP)s.append(new Option(SNAP[k],k));s.value=p.to;return[el("div",{className:"f"},el("label",{htmlFor:s.id,textContent:"Position"}),s)]}
+ case"app":return[el("div",{className:"f"},el("button",{className:"btn",textContent:p.name?"Change "+p.name:"Choose app",on:{click(){post({op:"pickApp",for:"zone:"+z})}}}))];
+ case"url":{const s=el("select",{id:z+"br",on:{change(){p.bundle=s.value;save()}}});for(const[n,o]of[["","Default browser"],["com.apple.Safari","Safari"],["com.google.Chrome","Chrome"],["com.microsoft.edgemac","Edge"],["com.brave.Browser","Brave"],["company.thebrowser.Browser","Arc"],["org.mozilla.firefox","Firefox"]])s.append(new Option(o,n));s.value=p.bundle||"";return[text(z,a,"url","Web address","example.com"),el("div",{className:"f"},el("label",{htmlFor:s.id,textContent:"Browser"}),s)]}
+ case"shortcut":return[text(z,a,"name","Shortcut name","Exactly as it appears in Shortcuts")]}return[]}
+function panel(){const P=$("#panel");P.replaceChildren(el("h2",{textContent:NAMES[sel]}));const[k,n]=sel.split(".");if(k==="slide")P.append(...picker(sel,SLIDE,"Slide along it"),...picker("swipe."+n,HIT,"Swipe in from it"),...(n==="top"||n==="bottom"?picker("tap."+n,HIT,"Double tap its middle"):[]));else P.append(...picker(sel,HIT,MID[sel]?"Action":"Double tap"))}
+function prefs(){const c=S.config,R=$("#prefs");R.replaceChildren(el("header",{},el("h1",{textContent:"Preferences"})));
+ const tick=(lab,help,val,f)=>{const id="p"+lab.replace(/\W/g,""),i=el("input",{type:"checkbox",id,checked:val,on:{change(){f(i.checked)}}});R.append(el("div",{className:"row"},el("label",{htmlFor:id,textContent:lab}),i,help?el("small",{textContent:help}):null))};
+ const range=(lab,help,k,min,max,step,fmt)=>{const v=el("span",{className:"val",textContent:fmt(c[k])}),i=el("input",{type:"range",id:"r"+k,min,max,step,on:{input(){v.textContent=fmt(+i.value)},change(){c[k]=+i.value;save()}}});i.value=c[k];R.append(el("div",{className:"row"},el("label",{htmlFor:"r"+k,textContent:lab}),el("span",{},i,v),el("small",{textContent:help})))};
+ tick("Open at login","",S.login,v=>post({op:"login",on:v}));
+ const pick=(lab,help,k,opts)=>{const s=el("select",{id:"s"+k,on:{change(){c[k]=typeof c[k]==="number"?+s.value:s.value;save()}}});opts.forEach(([v,t])=>s.append(new Option(t,v)));s.value=String(c[k]);R.append(el("div",{className:"row"},el("label",{htmlFor:"s"+k,textContent:lab}),s,el("small",{textContent:help})))},head=t=>R.append(el("h2",{textContent:t}));
+ tick("Show levels on screen","Clipboard, apps, timer and window layouts are always shown.",c.hud,v=>{c.hud=v;save()});
+ pick("Trackpad ticks","A small tap under your finger at each step.","haptic",[["0","Off"],["1","Light"],["2","Medium"],["3","Strong"]]);
+ head("Avoiding accidental slides");
+ tick("Ignore while typing","New touches do nothing for half a second after a key press. Padwright only learns that a key was pressed, never which one.",c.typingGuard,v=>{c.typingGuard=v;save()});
+ range("Palm size","Contacts bigger than this are ignored. Palms show as large gray circles on the trackpad picture.","palmSize",12,30,1,v=>v+"");
+ pick("Side edges respond","Limits the left and right edges to their lower part.","sideArea",[["1","Whole edge"],["0.75","Lower three quarters"],["0.5","Lower half"],["0.25","Lower quarter"]]);
+ pick("Only while holding","Gestures work only while this key is down.","holdKey",[["","No key needed"],["fn","Fn or Globe"],["opt","Option"],["ctrl","Control"],["cmd","Command"]]);
+ range("Edge width","How close to the edge a slide must start. Make it smaller if slides start by accident.","band",2,10,.5,v=>v+" mm");
+ range("Corner size","The area that counts as a corner.","cornerSize",8,20,1,v=>v+" mm");
+ head("Sound, screen and clipboard");
+ range("Headphone limit","The highest volume a slide can set on wired or Bluetooth headphones.","headphoneLimit",.2,1,.05,v=>v>=1?"Off":Math.round(v*100)+"%");
+ tick("Use the monitor's own backlight","Works with one external monitor on Apple silicon. Others are dimmed in software.",c.ddc,v=>{c.ddc=v;save()});
+ range("Fine speed","Speed while you add a second finger or hold Shift and Option.","fineFactor",.1,1,.05,v=>Math.round(v*100)+"%");
+ range("Copies to keep","Kept in memory only and gone when you quit.","clipLimit",5,100,5,v=>v+"");
+ tick("Keep copied passwords","Off means copies that password managers mark as private are skipped.",c.recordConcealed,v=>{c.recordConcealed=v;save()});
+ head("App");
+ tick("Hide the menu bar icon","Open Padwright again from Applications to get back here.",c.hideIcon,v=>{c.hideIcon=v;save()});
+ R.append(el("p",{className:"btns"},el("button",{className:"btn",textContent:"Export settings",on:{click(){post({op:"export"})}}}),el("button",{className:"btn",textContent:"Import settings",on:{click(){post({op:"import"})}}}),el("button",{className:"btn",textContent:"Restore defaults",on:{click(){ask("Restore defaults?","This replaces every edge, corner and profile with the original setup.","Restore",()=>post({op:"reset"}))}}})))}
+function status(){const bad=!S.trusted,none=!S.pads;$("#warn").hidden=!(bad||none);$("#wb").hidden=!bad;$("#wt").textContent=bad?"Padwright needs Accessibility access":"No trackpad found";$("#wd").textContent=bad?"It uses this to hold the pointer still and press keys. Edges start working once it is on.":"Connect one, then choose Reconnect trackpad in the menu bar."}
+function ask(t,body,yes,f){$("#dt").textContent=t;$("#df").hidden=body!=null;$("#dp").hidden=body==null;$("#dp").textContent=body||"";$("#dy").textContent=yes;$("#di").value="";const D=$("#dlg");D.onclose=()=>{if(D.returnValue==="yes")f($("#di").value)};D.returnValue="";D.showModal()}
+$("#dn").onclick=()=>$("#dlg").close("no");$("#wb").onclick=()=>post({op:"access"});
+$("#addApp").onclick=()=>post({op:"pickApp",for:"profile"});
+$("#addSite").onclick=()=>ask("Add a website",null,"Add",v=>{let h=v.trim().toLowerCase().replace(/^[a-z]+:\/\//,"").replace(/[\/?#:].*$/,"").replace(/^www\./,"");if(!/^[^\s.]+(\.[^\s.]+)+$/.test(h))return;add({id:h,name:h,type:"site",value:h,zones:{}})});
+function add(p){if(!S.config.profiles.some(x=>x.id===p.id)){S.config.profiles.push(p);save()}cur=p.id;draw()}
+$("#off").onchange=e=>{const p=prof();if(e.target.checked)p.paused=true;else delete p.paused;save();draw()};
+$("#del").onclick=()=>{const p=prof();ask("Remove "+p.name+"?","Its edges go back to the Everywhere setup.","Remove",()=>{S.config.profiles=S.config.profiles.filter(x=>x!==p);cur="global";save();draw()})};
+window.PW={told(r){ask("Padwright",r.text,"OK",()=>{})},load(s){S=s;if(cur!=="prefs"&&!prof())cur="global";draw()},status(s){Object.assign(S,s);status()},saved(r){if(!r.ok){$("#warn").hidden=false;$("#wb").hidden=true;$("#wt").textContent="That change was not saved";$("#wd").textContent="Close this window, open it again and retry."}},
+ picked(r){if(r.for==="profile")add({id:r.bundle,name:r.name,type:"app",value:r.bundle,zones:{}});else if(r.for.startsWith("zone:")){const a=prof()&&prof().zones[r.for.slice(5)];if(a){a.params.bundle=r.bundle;a.params.name=r.name;save();pad();panel()}}},
+ live(d){if(!S)return;$("#live").replaceChildren(...d.touches.map(([x,y,palm])=>{const b=el("b",{className:palm?"palm":""});b.style.left=x*100+"%";b.style.top=(1-y)*100+"%";return b}));
+  if(d.event){const m=d.event.match(/^(\w+)\((?:\w+\.)*(\w+)/),W={slideBegan:"Sliding",slideEnded:"Slide finished",slideCancelled:"Slide cancelled",swipe:"Swiped in",doubleTap:"Double tapped",fingerTap:"Tapped",tipTap:"Rest and tap"};if(m&&W[m[1]]){const z=m[1]==="fingerTap"?(m[2]==="3"?"three fingers":"four fingers"):m[1]==="tipTap"?(m[2]==="true"?"to the right":"to the left"):NAMES["slide."+m[2]]||NAMES["tap."+m[2]]||m[2];$("#msg").textContent=(W[m[1]]||m[1])+": "+z.toLowerCase();clearTimeout(evT);evT=setTimeout(()=>{evT=null;if(cur!=="prefs")pad()},1500)}}}};
+post({op:"ready"});
+</script></body></html>
